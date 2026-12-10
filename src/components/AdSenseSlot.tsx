@@ -29,8 +29,8 @@ function ensureAdScript() {
 }
 
 /**
- * Smart card-native AdSense placement: stays completely collapsed (0px)
- * until Google fills the slot, never leaving empty boxes or placeholders.
+ * Smart card-native AdSense placement: strictly constrained to card dimensions
+ * (never expands full-width or into giant banners) and stays 0px until filled.
  */
 export function AdSenseSlot({
   slot = "home",
@@ -85,7 +85,7 @@ export function AdSenseSlot({
     <div
       className={
         filled && isCard
-          ? `rounded-2xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 p-5 overflow-hidden ${className}`
+          ? `rounded-2xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 p-4 overflow-hidden max-h-[300px] ${className}`
           : className
       }
       aria-label="Sponsored"
@@ -96,20 +96,20 @@ export function AdSenseSlot({
       }
     >
       {filled && isCard && (
-        <div className="mb-3 flex items-center justify-between">
-          <span className="rounded-full border border-black/10 dark:border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] opacity-60">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="rounded-full border border-black/10 dark:border-white/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] opacity-60">
             Sponsored
           </span>
         </div>
       )}
       <ins
         ref={insRef}
-        className="adsbygoogle"
-        style={{ display: "block" }}
+        className="adsbygoogle block w-full overflow-hidden"
+        style={isCard ? { display: "block", width: "100%", height: "250px", maxHeight: "250px" } : { display: "block" }}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
+        data-ad-format={isCard ? "rectangle" : "auto"}
+        data-full-width-responsive="false"
       />
     </div>
   );
