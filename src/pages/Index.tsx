@@ -3,6 +3,7 @@ import { AnimeNav } from "@/components/AnimeNav";
 import { CinematicOpening } from "@/components/CinematicOpening";
 import { DevProfiler } from "@/components/SiriOrb/DevProfiler";
 import { SilentBoundary } from "@/components/SiriOrb/ErrorBoundary";
+import { AdSenseSlot } from "../components/AdSenseSlot";
 import { Suspense, lazy, memo, useEffect, useRef, useState } from "react";
 
 const PlasmaCanvas = lazy(() =>
@@ -72,6 +73,7 @@ const SectionFallback = (
       }}
     />
     読み込み中...
+    <AdSenseSlot slot="prep" variant="loading" className="mt-4 w-full max-w-3xl px-6" />
   </div>
 );
 
@@ -89,6 +91,9 @@ const BelowFoldSections = memo(() => (
     <Suspense fallback={SectionFallback}>
       <AnimeServices />
     </Suspense>
+    <div className="mx-auto max-w-6xl px-6 my-6">
+      <AdSenseSlot slot="feed" variant="wide" />
+    </div>
     <Suspense fallback={SectionFallback}>
       <AnimeContact />
     </Suspense>
