@@ -29,15 +29,17 @@ function ensureAdScript() {
 }
 
 /**
- * Zero-footprint AdSense placement: stays collapsed until Google fills the slot,
- * never renders empty placeholders or borders.
+ * Smart card-native AdSense placement: stays completely collapsed (0px)
+ * until Google fills the slot, never leaving empty boxes or placeholders.
  */
 export function AdSenseSlot({
-  slot = "footer",
+  slot = "home",
   className = "",
+  variant = "card",
 }: {
   slot?: AdSlotKey;
   className?: string;
+  variant?: "card" | "block";
 }) {
   const insRef = useRef<HTMLModElement>(null);
   const [filled, setFilled] = useState(false);
@@ -77,16 +79,29 @@ export function AdSenseSlot({
 
   if (blocked || !slotId || hidden) return null;
 
+  const isCard = variant === "card";
+
   return (
     <div
-      className={className}
-      aria-label="Sponsored content"
+      className={
+        filled && isCard
+          ? `rounded-2xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 p-5 overflow-hidden ${className}`
+          : className
+      }
+      aria-label="Sponsored"
       style={
         filled
           ? { opacity: 1, transition: "opacity 200ms ease" }
-          : { maxHeight: 0, overflow: "hidden", opacity: 0, pointerEvents: "none" }
+          : { maxHeight: 0, padding: 0, margin: 0, border: 0, overflow: "hidden", opacity: 0, pointerEvents: "none", position: "absolute" }
       }
     >
+      {filled && isCard && (
+        <div className="mb-3 flex items-center justify-between">
+          <span className="rounded-full border border-black/10 dark:border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] opacity-60">
+            Sponsored
+          </span>
+        </div>
+      )}
       <ins
         ref={insRef}
         className="adsbygoogle"

@@ -5,6 +5,7 @@ import { motion, useMotionValue, useTransform, useScroll } from "framer-motion";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AdSenseSlot } from "./AdSenseSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -226,6 +227,7 @@ export const AnimeShowcase = () => {
           {featured.map((project, i) => (
             <MangaCard key={project.name} project={project} index={i} />
           ))}
+          <AdSenseSlot slot="home" variant="card" />
         </div>
 
         {/* Supplementary horizontal scroll row */}
