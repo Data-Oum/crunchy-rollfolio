@@ -32,11 +32,8 @@ function ensureAdScript() {
 
 /**
  * Theme-aware smart AdSense placement:
- * - "card": compact native card inside Bento/Project grids (250px)
- * - "wide": large high-RPM responsive unit between sections
- * - "tall": vertical/multiplex unit for sidebars & feature showcases
- * - "loading": auto-shows during loading/skeleton states and auto-hides when done
- * Stays 0px until filled so there are never empty placeholders.
+ * Gives Google real width/height on mount so adsbygoogle.push({}) always
+ * measures availableWidth > 0, fades in on fill, and collapses if unfilled.
  */
 export function AdSenseSlot({
   slot = "home",
@@ -82,7 +79,15 @@ export function AdSenseSlot({
     check();
     const mo = new MutationObserver(check);
     mo.observe(ins, { childList: true, attributes: true, attributeFilter: ["data-ad-status"] });
-    return () => mo.disconnect();
+    const fallbackTimer = window.setTimeout(() => {
+      if (!ins.querySelector("iframe") && ins.dataset.adStatus !== "filled") {
+        setHidden(true);
+      }
+    }, 6000);
+    return () => {
+      mo.disconnect();
+      window.clearTimeout(fallbackTimer);
+    };
   }, [blocked, slotId, active]);
 
   if (blocked || !slotId || hidden || !active) return null;
@@ -93,20 +98,21 @@ export function AdSenseSlot({
 
   const frameClass = filled
     ? isCard
-      ? `rounded-2xl overflow-hidden bg-[var(--surface,rgba(255,255,255,0.03))] border border-[var(--border,rgba(128,128,128,0.14))] p-2 max-h-[270px] ${className}`
+      ? `w-full rounded-2xl overflow-hidden bg-[var(--surface,rgba(255,255,255,0.03))] border border-[var(--border,rgba(128,128,128,0.14))] p-2 max-h-[270px] ${className}`
       : isTall
-        ? `rounded-2xl overflow-hidden bg-[var(--surface,rgba(255,255,255,0.03))] border border-[var(--border,rgba(128,128,128,0.14))] p-2 max-h-[600px] ${className}`
-        : `rounded-2xl overflow-hidden bg-[var(--surface,rgba(255,255,255,0.03))] border border-[var(--border,rgba(128,128,128,0.14))] p-3 ${className}`
-    : className;
+        ? `w-full rounded-2xl overflow-hidden bg-[var(--surface,rgba(255,255,255,0.03))] border border-[var(--border,rgba(128,128,128,0.14))] p-2 max-h-[600px] ${className}`
+        : `w-full rounded-2xl overflow-hidden bg-[var(--surface,rgba(255,255,255,0.03))] border border-[var(--border,rgba(128,128,128,0.14))] p-3 ${className}`
+    : `w-full overflow-hidden ${className}`;
 
   return (
     <div
       className={frameClass}
-      style={
-        filled
-          ? { opacity: 1, transition: "opacity 220ms ease" }
-          : { maxHeight: 0, padding: 0, margin: 0, border: 0, overflow: "hidden", opacity: 0, pointerEvents: "none", position: "absolute" }
-      }
+      style={{
+        minHeight: filled ? undefined : isCard ? "250px" : isTall ? "420px" : "100px",
+        opacity: filled ? 1 : 0,
+        pointerEvents: filled ? "auto" : "none",
+        transition: "opacity 220ms ease",
+      }}
     >
       <ins
         ref={insRef}
@@ -116,7 +122,7 @@ export function AdSenseSlot({
             ? { display: "block", width: "100%", height: "250px", maxHeight: "250px" }
             : isTall
               ? { display: "block", width: "100%", minHeight: "420px", maxHeight: "580px" }
-              : { display: "block", width: "100%" }
+              : { display: "block", width: "100%", minHeight: "100px" }
         }
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slotId}
