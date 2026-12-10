@@ -29,8 +29,9 @@ function ensureAdScript() {
 }
 
 /**
- * Smart card-native AdSense placement: strictly constrained to card dimensions
- * (never expands full-width or into giant banners) and stays 0px until filled.
+ * Seamless card-native AdSense placement: matches sibling cards cleanly,
+ * no "Sponsored" badges or ugly borders, strictly constrained to 250px card height,
+ * and 0px footprint until filled.
  */
 export function AdSenseSlot({
   slot = "home",
@@ -85,23 +86,15 @@ export function AdSenseSlot({
     <div
       className={
         filled && isCard
-          ? `rounded-2xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 p-4 overflow-hidden max-h-[300px] ${className}`
+          ? `rounded-2xl overflow-hidden max-h-[250px] ${className}`
           : className
       }
-      aria-label="Sponsored"
       style={
         filled
           ? { opacity: 1, transition: "opacity 200ms ease" }
           : { maxHeight: 0, padding: 0, margin: 0, border: 0, overflow: "hidden", opacity: 0, pointerEvents: "none", position: "absolute" }
       }
     >
-      {filled && isCard && (
-        <div className="mb-2 flex items-center justify-between">
-          <span className="rounded-full border border-black/10 dark:border-white/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] opacity-60">
-            Sponsored
-          </span>
-        </div>
-      )}
       <ins
         ref={insRef}
         className="adsbygoogle block w-full overflow-hidden"
